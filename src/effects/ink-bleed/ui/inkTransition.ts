@@ -57,6 +57,7 @@ export class InkTransition {
   private cssFadeTimer = 0;
   private replayTimer = 0;
   private last: ClickRecord | null = null;
+  private pendingToggle: { point?: Point } | null = null;
 
   private captureGen = 0;
   private capturing = false;
@@ -105,6 +106,9 @@ export class InkTransition {
     void document.fonts.ready.then(() => {
       if (!this.disposed) this.scheduleCapture(350);
     });
+    // Start warming both theme snapshots as soon as the page is mounted. If the user
+    // toggles before the GPU textures are ready, toggle() waits and then runs the ink.
+    this.scheduleCapture(0);
   }
 
   destroy(): void {
@@ -151,6 +155,13 @@ export class InkTransition {
     const scale = renderScale();
     const key = layoutKey(scale);
     const interrupting = this.frame !== null;
+
+    if (renderer && !renderer.isLost && !reducedMotion.matches &&
+      (!renderer.hasValid(to, key) || (!interrupting && !renderer.hasValid(getTheme(), key)))) {
+      this.pendingToggle = { point };
+      this.scheduleCapture(0);
+      return;
+    }
 
     const canAnimate =
       renderer !== null &&
@@ -392,7 +403,10 @@ export class InkTransition {
     const current = getTheme();
     const themes: Theme[] = [current, otherTheme(current)].filter((t) => !renderer.hasValid(t, key));
     this.captureQueued = false;
-    if (themes.length === 0) return;
+    if (themes.length === 0) {
+      this.resumePendingToggle(current, key);
+      return;
+    }
 
     const gen = ++this.captureGen;
     this.capturing = true;
@@ -414,10 +428,26 @@ export class InkTransition {
       }
     } catch (err) {
       console.error('[ink] capture failed', err);
+      const pending = this.pendingToggle;
+      if (pending) {
+        this.pendingToggle = null;
+        const to = otherTheme(getTheme());
+        this.crossFade(to, pending.point);
+      }
     } finally {
       this.capturing = false;
     }
     if (this.captureQueued) this.scheduleCapture(RESIZE_DEBOUNCE_MS);
+    this.resumePendingToggle(getTheme(), layoutKey(renderScale()));
+  }
+
+  private resumePendingToggle(current: Theme, key: string): void {
+    const pending = this.pendingToggle;
+    const renderer = this.renderer;
+    if (!pending || !renderer || renderer.isLost || reducedMotion.matches) return;
+    if (!renderer.hasValid(current, key) || !renderer.hasValid(otherTheme(current), key)) return;
+    this.pendingToggle = null;
+    this.toggle(pending.point);
   }
 }
 

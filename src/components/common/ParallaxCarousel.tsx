@@ -4,6 +4,7 @@ export const ParallaxCarousel: React.FC<React.PropsWithChildren<{ label: string;
   const trackRef = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; scroll: number; moved: boolean } | null>(null);
   const didDrag = useRef(false);
+  const finishTimer = useRef<number | null>(null);
   const finishDrag = (pointerId?: number) => {
     const track = trackRef.current;
     if (!track || !drag.current) return;
@@ -11,6 +12,7 @@ export const ParallaxCarousel: React.FC<React.PropsWithChildren<{ label: string;
     drag.current = null;
     if (pointerId !== undefined && track.hasPointerCapture(pointerId)) track.releasePointerCapture(pointerId);
     track.style.scrollBehavior = '';
+    delete track.dataset.dragging;
     if (!moved) return;
 
     const cards = Array.from(track.children) as HTMLElement[];
@@ -26,6 +28,9 @@ export const ParallaxCarousel: React.FC<React.PropsWithChildren<{ label: string;
         behavior: 'smooth',
       });
     }
+    // Keep the click suppression through the synthetic click fired after pointerup.
+    if (finishTimer.current !== null) window.clearTimeout(finishTimer.current);
+    finishTimer.current = window.setTimeout(() => { didDrag.current = false; }, 80);
   };
   const moveParallax = (event: React.PointerEvent<HTMLDivElement>) => {
     if (!trackRef.current || drag.current) return;
@@ -48,11 +53,13 @@ export const ParallaxCarousel: React.FC<React.PropsWithChildren<{ label: string;
       className={`parallax-carousel-track ${className}`}
       aria-label={label}
       onPointerDown={(event) => {
-        if (event.button !== 0) return;
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+        if (finishTimer.current !== null) window.clearTimeout(finishTimer.current);
         didDrag.current = false;
         drag.current = { x: event.clientX, scroll: trackRef.current?.scrollLeft ?? 0, moved: false };
         event.currentTarget.style.scrollBehavior = 'auto';
-        trackRef.current?.setPointerCapture(event.pointerId);
+        event.currentTarget.dataset.dragging = 'true';
+        if (event.currentTarget.setPointerCapture) event.currentTarget.setPointerCapture(event.pointerId);
       }}
       onPointerMove={(event) => {
         if (drag.current && trackRef.current) {
