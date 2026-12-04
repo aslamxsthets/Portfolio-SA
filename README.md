@@ -1,97 +1,26 @@
-# Personal Cybersecurity Portfolio
+# Aslam Javeed M — Portfolio
 
-### Personal Cybersecurity Portfolio — Built with React, TypeScript & Motion
+Personal cybersecurity portfolio focused on digital forensics and incident response (DFIR).
 
-> A dynamic, interactive portfolio showcasing my journey, projects, research, cybersecurity skills, certifications and technical interests.
+Live site: [aslamxsthets.github.io/Portfolio-SA](https://aslamxsthets.github.io/Portfolio-SA/)
 
-🌐 **Live Portfolio:**  
-https://aslamxsthets.github.io/Portfolio-SA/
+## Site sections
 
----
+- Profile and education
+- Cybersecurity tools and skills
+- Projects, work experience, certifications, and achievements
+- Contact form and resume
 
-## 🏴‍☠️ About the Project
+## Built with
 
-This is my personal portfolio website, designed to present my technical journey in Cybersecurity Engineering, with a particular interest in **Digital Forensics and Incident Response (DFIR)**.
+React, TypeScript, Vite, Tailwind CSS, Motion, GSAP, and EmailJS.
 
-The website combines a clean cybersecurity aesthetic with original UI elements and graphics.
+## Development
 
-Rather than being a simple static resume, the portfolio is designed as an interactive experience where visitors can explore my:
+```sh
+npm install
+npm run dev
+```
 
-- 🛡️ Cybersecurity skills
-- 🔎 Digital Forensics & Incident Response interests
-- 💻 Technical projects
-- 🧪 Research work
-- 📜 Certifications
-- 🏆 Achievements
-- 🎓 Education
-- 🎤 Technical events and workshops
-- ✍️ Writing and interests
-- 📄 Resume
-- 📬 Contact information
-
----
-
-## ✨ Features
-
-- ⚡ Modern animated user interface
-- 🎨 Cybersecurity-focused visual theme
-- 🌀 Smooth page and section animations
-- 🖱️ Custom interactive cursor
-- 📱 Fully responsive design
-- 🌙 Dark-themed cybersecurity aesthetic
-- 🎭 Animated loading experience
-- 💫 Scroll-based animations
-- 🧩 Interactive project and skill sections
-- 📜 Certifications showcase
-- 🏆 Research and achievements section
-- 📄 Resume section
-- 📬 Functional contact form
-- 🔗 Social media and professional links
-- ♿ Reduced-motion support
-- 🚀 Optimized production build
-- 🌐 GitHub Pages deployment through GitHub Actions
-
----
-
-## 🛠️ Tech Stack
-
-### Frontend
-
-- **React**
-- **TypeScript**
-- **Vite**
-- **Tailwind CSS**
-- **Framer Motion**
-- **Lucide React**
-
-### Services & Deployment
-
-- **EmailJS** — Contact form delivery
-- **GitHub Actions** — Automated deployment
-- **GitHub Pages** — Website hosting
-
-### Development
-
-- **Visual Studio Code**
-- **Git**
-- **GitHub**
-- **npm**
-
----
-
-## 🧠 Cybersecurity Focus
-
-My primary technical interests are centered around:
-
-```text
-Digital Forensics
-       ↓
-Incident Response
-       ↓
-Threat Investigation
-       ↓
-Network Analysis
-       ↓
-Security Operations
-       ↓
-Threat Hunting
+Create a production build with `npm run build`; preview it with `npm run preview`.
+GitHub Actions deploys the `main` branch to GitHub Pages.

@@ -20,26 +20,25 @@ export const Experience: React.FC = () => {
   }, []);
 
   return (
-    <section id="experience" className="gta-section py-16 sm:py-20 px-4 sm:px-6 relative">
+    <section id="experience" className="site-section px-4 sm:px-6">
       <div className="max-w-5xl mx-auto">
         <SectionHeading
-          chapter="CHAPTER 05"
-          badge="HANDS-ON PRACTICE"
-          title="CAREER HISTORY"
-          subtitle="Internship certificates"
+          badge="CAREER"
+          title="Career History"
+          subtitle="Internship experience and professional certificates."
         />
 
-        <div className="gta-coverflow mt-8" aria-label="Career certificates">
+        <div className="cert-carousel mt-8" aria-label="Career certificates">
           <button
             type="button"
-            className="gta-coverflow-control gta-coverflow-control-left"
+            className="cert-carousel-control left"
             onClick={showPrevious}
             aria-label="Show previous certificate"
           >
             <ChevronLeft aria-hidden="true" />
           </button>
 
-          <div className="gta-coverflow-track">
+          <div className="cert-carousel-track">
             {experienceData.map((exp, index) => {
               const offset = index - activeIndex;
               const normalizedOffset =
@@ -53,7 +52,7 @@ export const Experience: React.FC = () => {
                 <button
                   type="button"
                   key={exp.id}
-                  className="gta-coverflow-card"
+                  className="cert-carousel-card"
                   data-position={normalizedOffset}
                   onClick={() => setActiveIndex(index)}
                   aria-label={`Show ${exp.organization} certificate`}
@@ -72,14 +71,14 @@ export const Experience: React.FC = () => {
 
           <button
             type="button"
-            className="gta-coverflow-control gta-coverflow-control-right"
+            className="cert-carousel-control right"
             onClick={showNext}
             aria-label="Show next certificate"
           >
             <ChevronRight aria-hidden="true" />
           </button>
 
-          <div className="gta-coverflow-dots" aria-hidden="true">
+          <div className="cert-carousel-dots" aria-hidden="true">
             {experienceData.map((exp, index) => (
               <span key={exp.id} className={index === activeIndex ? 'is-active' : ''} />
             ))}

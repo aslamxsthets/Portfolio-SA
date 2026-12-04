@@ -7,19 +7,15 @@ export function useTheme() {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('aslam_theme') as ThemeMode;
       if (saved) return saved;
-      // Default to light (GEAR 5 / CLOUD WORLD as requested by user)
-      return 'light';
+      return 'dark';
     }
-    return 'light';
+    return 'dark';
   });
 
   useEffect(() => {
     const root = document.documentElement;
-    if (theme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
+    root.dataset.theme = theme;
+    root.classList.toggle('dark', theme === 'dark');
     localStorage.setItem('aslam_theme', theme);
   }, [theme]);
 

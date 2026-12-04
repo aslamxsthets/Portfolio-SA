@@ -117,17 +117,22 @@ export const Contact: React.FC = () => {
     setTimeout(() => setCopiedField(null), 2000);
   };
 
+  const trackElectricBorder = (event: React.PointerEvent<HTMLDivElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty('--electric-x', `${event.clientX - rect.left}px`);
+    event.currentTarget.style.setProperty('--electric-y', `${event.clientY - rect.top}px`);
+  };
+
   return (
     <section
       id="contact"
-      className="gta-section-alt py-16 sm:py-20 px-4 sm:px-6 relative"
+      className="site-section site-section-muted px-4 sm:px-6 relative"
     >
       <div className="max-w-6xl mx-auto">
         <SectionHeading
-          chapter="CHAPTER 08"
           badge="COMMUNICATION"
-          title="CONTACT"
-          subtitle="Use the in-game phone to reach out for DFIR collaborations, research inquiries, and security conversations."
+          title="Contact"
+          subtitle="Get in touch about DFIR collaborations, research, and security work."
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-12">
@@ -135,14 +140,14 @@ export const Contact: React.FC = () => {
           {/* Contact Details Column */}
           <div className="lg:col-span-5 flex flex-col justify-between space-y-6">
 
-            <div className="p-6 sm:p-8 rounded-sm bg-[#252820] text-[#f0dfbd] border-2 border-[#d3ac51] shadow-md">
+            <div onPointerMove={trackElectricBorder} className="electric-border p-6 sm:p-8 text-[#f0dfbd]">
 
               <span className="text-xs font-mono font-bold text-red-600 dark:text-red-400 uppercase tracking-widest block mb-2">
-                ✦ COORDINATES ✦
+                CONTACT DETAILS
               </span>
 
               <h3 className="text-2xl font-heading font-black text-[#fff1cf] mb-6">
-                IN-GAME PHONE
+                SAY HELLO
               </h3>
 
               <div className="space-y-4">
@@ -270,7 +275,8 @@ export const Contact: React.FC = () => {
 
             <form
               onSubmit={handleSubmit}
-              className="p-6 sm:p-8 rounded-sm bg-[#252820] text-[#f0dfbd] border-2 border-[#d3ac51] shadow-md flex flex-col justify-between h-full"
+              onPointerMove={trackElectricBorder}
+              className="electric-border p-6 sm:p-8 text-[#f0dfbd] flex flex-col justify-between h-full"
             >
 
               <div>
@@ -322,7 +328,7 @@ export const Contact: React.FC = () => {
                           })
                         }
                         placeholder="e.g. Captain Nemo / Recruiter"
-                        className="gta-form-field w-full px-4 py-2.5 rounded-sm text-sm font-mono focus:outline-hidden focus:border-[#d3ac51] transition-colors"
+                        className="form-field w-full px-4 py-2.5 text-sm font-mono transition-colors"
                       />
                     </div>
 
@@ -342,7 +348,7 @@ export const Contact: React.FC = () => {
                           })
                         }
                         placeholder="e.g. investigator@agency.org"
-                        className="gta-form-field w-full px-4 py-2.5 rounded-sm text-sm font-mono focus:outline-hidden focus:border-[#d3ac51] transition-colors"
+                        className="form-field w-full px-4 py-2.5 text-sm font-mono transition-colors"
                       />
                     </div>
 
@@ -366,7 +372,7 @@ export const Contact: React.FC = () => {
                         })
                       }
                       placeholder="e.g. DFIR Collaboration / Research Inquiry / Internship"
-                      className="gta-form-field w-full px-4 py-2.5 rounded-sm text-sm font-mono focus:outline-hidden focus:border-[#d3ac51] transition-colors"
+                      className="form-field w-full px-4 py-2.5 text-sm font-mono transition-colors"
                     />
 
                   </div>
@@ -389,7 +395,7 @@ export const Contact: React.FC = () => {
                         })
                       }
                       placeholder="Detail your inquiry, project scope, or forensic investigation topic..."
-                      className="gta-form-field w-full px-4 py-2.5 rounded-sm text-sm font-mono focus:outline-hidden focus:border-[#d3ac51] transition-colors resize-none"
+                      className="form-field w-full px-4 py-2.5 text-sm font-mono transition-colors resize-none"
                     />
 
                   </div>

@@ -1,5 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Menu, X } from 'lucide-react';
+import { useTheme } from '../../hooks/useTheme';
+import { InkTransition } from '../../effects/ink-bleed/ui/inkTransition';
 
 interface NavbarProps {
 }
@@ -19,6 +21,22 @@ export const Navbar: React.FC<NavbarProps> = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const themeCanvasRef = useRef<HTMLCanvasElement>(null);
+  const themeButtonRef = useRef<HTMLButtonElement>(null);
+  const inkTransitionRef = useRef<InkTransition | null>(null);
+  const { theme, setTheme, toggleTheme } = useTheme();
+
+  useEffect(() => {
+    const canvas = themeCanvasRef.current;
+    const button = themeButtonRef.current;
+    if (!canvas || !button) return;
+    const ink = new InkTransition(canvas, button, {}, setTheme);
+    inkTransitionRef.current = ink;
+    return () => {
+      ink.destroy();
+      inkTransitionRef.current = null;
+    };
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -28,6 +46,20 @@ export const Navbar: React.FC<NavbarProps> = () => {
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [mobileMenuOpen]);
 
   useEffect(() => {
     const sections = NAV_ITEMS
@@ -56,45 +88,57 @@ export const Navbar: React.FC<NavbarProps> = () => {
     setActiveSection(href.slice(1));
     const element = document.querySelector(href);
     if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
+      element.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
     }
   };
 
+  const handleThemeToggle = (event: React.MouseEvent<HTMLButtonElement>) => {
+    const ink = inkTransitionRef.current;
+    if (!ink) {
+      toggleTheme();
+      return;
+    }
+    ink.toggle(event.detail === 0 ? undefined : { x: event.clientX, y: event.clientY });
+  };
+
   return (
-    <header className="fixed inset-x-0 bottom-0 z-40 px-2 sm:px-6 py-2 xl:top-0 xl:bottom-auto xl:py-3 transition-all duration-300">
+    <>
+    <canvas ref={themeCanvasRef} className="ink-canvas" aria-hidden="true" data-html2canvas-ignore="" />
+    <header className="fixed inset-x-0 top-0 z-40 px-3 sm:px-6 py-3 transition-all duration-300">
       <nav
         aria-label="Main Navigation"
-        className={`gta-navbar w-full xl:w-fit max-w-full mx-auto flex items-center justify-center transition-all duration-300 rounded-sm px-2 sm:px-6 py-2.5 ${
-          isScrolled ? 'bg-[#20231c] shadow-md border border-[#d3ac51]/70' : 'bg-[#20231c]/95 border border-[#d3ac51]/50'
+        className={`site-nav-shell w-fit max-w-full ml-auto flex items-center justify-end gap-4 transition-all duration-300 px-2 sm:px-3 py-2 ${
+          isScrolled ? 'shadow-md' : ''
         }`}
       >
-        <div className="gta-pause-menu hidden xl:flex items-center gap-1 bg-[#121411] px-3 py-1 rounded-sm border border-[#d3ac51]/50 text-xs font-semibold">
-          {NAV_ITEMS.map((item) => {
-            const isActive = activeSection === item.href.slice(1);
-            return (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleNavClick(item.href);
-                }}
-                className={`gta-menu-item relative px-3 py-1.5 rounded-sm transition-all duration-200 ${
-                  isActive ? 'text-[#171817] bg-[#d3ac51] font-bold shadow-xs' : 'text-[#f0dfbd] hover:text-[#d3ac51]'
-                }`}
-              >
-                {item.label}
-              </a>
-            );
-          })}
-        </div>
-
-        <div className="flex w-full items-center justify-center gap-2 sm:gap-3">
+        <a href="#home" className="nav-brand" onClick={(event) => { event.preventDefault(); handleNavClick('#home'); }}>@Erebus.D.Akuma</a>
+        <div className="flex items-center justify-end gap-2 sm:gap-3">
           <button
-            id="btn-nav-mobile-menu"
+            type="button"
+            ref={themeButtonRef}
+            onClick={handleThemeToggle}
+            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+            aria-pressed={theme === 'dark'}
+            data-ink-live=""
+            className="nav-icon-button theme-toggle"
+          >
+            <svg viewBox="0 0 24 24" className="theme-toggle__icon" fill="none" aria-hidden="true">
+              <g className="theme-toggle__rays" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+                <line x1="12" y1="1.7" x2="12" y2="4.1" /><line x1="12" y1="19.9" x2="12" y2="22.3" />
+                <line x1="1.7" y1="12" x2="4.1" y2="12" /><line x1="19.9" y1="12" x2="22.3" y2="12" />
+                <line x1="4.7" y1="4.7" x2="6.4" y2="6.4" /><line x1="17.6" y1="17.6" x2="19.3" y2="19.3" />
+                <line x1="17.6" y1="6.4" x2="19.3" y2="4.7" /><line x1="4.7" y1="19.3" x2="6.4" y2="17.6" />
+              </g>
+              <path className="theme-toggle__body" d="M12 7a5 5 0 1 1 0 10a5 5 0 0 1 0-10z" fill="currentColor" />
+            </svg>
+          </button>
+          <button
+            id="btn-nav-menu"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Toggle navigation menu"
-            className="xl:hidden min-h-11 min-w-11 p-2 rounded-sm bg-[#121411] text-[#f0dfbd] hover:text-[#d3ac51]"
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="site-terminal-menu"
+            className="nav-icon-button"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -102,15 +146,11 @@ export const Navbar: React.FC<NavbarProps> = () => {
       </nav>
 
       {mobileMenuOpen && (
-        <div className="xl:hidden fixed inset-x-3 sm:inset-x-4 bottom-16 mb-2 max-h-[calc(100vh-6rem)] overflow-y-auto p-4 sm:p-5 bg-[#20231c] border-2 border-[#d3ac51] rounded-sm shadow-2xl z-50 animate-in fade-in slide-in-from-bottom-4 duration-200">
-          <div className="flex items-center justify-between pb-3 border-b border-[#d3ac51]/40 mb-3">
-            <span className="gta-label text-xs font-bold text-center">PAUSE MENU / DIRECTORY</span>
-            <button onClick={() => setMobileMenuOpen(false)} className="p-1 rounded-sm text-[#c8c0a5] hover:text-[#fff1cf]">
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2 text-center">
+        <div id="site-terminal-menu" className="terminal-menu-overlay" role="dialog" aria-modal="true" aria-label="Terminal navigation">
+          <div className="terminal-menu-window">
+          <div className="terminal-menu-top"><div className="terminal-menu-lights"><i /><i /><i /></div><span>aslam@erebus: ~/portfolio/navigation</span><button onClick={() => setMobileMenuOpen(false)} className="terminal-menu-close" aria-label="Close menu"><X /></button></div>
+          <div className="terminal-menu-intro"><p><span>aslam@erebus</span>:<b>~</b>$ ls ./sections<span className="terminal-command-cursor" aria-hidden="true" /></p><p className="terminal-menu-response">Select a destination to navigate through the portfolio.</p></div>
+          <nav className="terminal-menu-links" aria-label="Portfolio sections">
             {NAV_ITEMS.map((item) => {
               const isActive = activeSection === item.href.slice(1);
               return (
@@ -121,18 +161,22 @@ export const Navbar: React.FC<NavbarProps> = () => {
                     e.preventDefault();
                     handleNavClick(item.href);
                   }}
-                  className={`min-h-11 px-2 sm:px-3 py-2.5 rounded-sm font-mono text-[11px] sm:text-xs font-bold transition-all ${
-                    isActive ? 'bg-[#d3ac51] text-[#171817]' : 'bg-[#121411] text-[#f0dfbd] hover:bg-[#30382b]'
+                  className={`terminal-menu-link ${
+                    isActive ? 'is-active' : ''
                   }`}
                 >
-                  {item.label}
+                  <span className="terminal-menu-index">{String(NAV_ITEMS.indexOf(item) + 1).padStart(2, '0')}</span>
+                  <span><i>cd</i> ./{item.href.slice(1)}</span>
+                  <span className="terminal-menu-label">{item.label}</span>
                 </a>
               );
             })}
+          </nav>
+          <div className="terminal-menu-footer"><span>8 sections indexed</span><span>UTF-8 | READY</span></div>
           </div>
-
         </div>
       )}
     </header>
+    </>
   );
 };

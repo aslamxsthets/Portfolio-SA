@@ -1,0 +1,129 @@
+.logoloop {
+  --logoloop-gap: 32px;
+  --logoloop-logo-height: 28px;
+  --logoloop-duration: 90s;
+  --logoloop-fade-width: 12%;
+  position: relative;
+  overflow: hidden;
+  overflow: clip;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+}
+
+.logoloop[data-dragging],
+.logoloop[data-dragging] * { cursor: grabbing; }
+
+.logoloop--fade {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--logoloop-fade-width), #000 calc(100% - var(--logoloop-fade-width)), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 var(--logoloop-fade-width), #000 calc(100% - var(--logoloop-fade-width)), transparent);
+}
+
+.logoloop__track {
+  display: flex;
+  width: max-content;
+  align-items: center;
+  will-change: transform;
+  animation: logoloop-right var(--logoloop-duration) linear infinite;
+  translate: 0 0;
+}
+
+.logoloop[data-direction='left'] .logoloop__track {
+  animation-name: logoloop-left;
+}
+
+.logoloop[data-pause-on-hover]:hover .logoloop__track,
+.logoloop[data-hover-speed='0']:hover .logoloop__track {
+  animation-play-state: paused;
+}
+
+.logoloop[data-hover-speed]:not([data-hover-speed='0']):hover .logoloop__track {
+  animation-duration: var(--logoloop-hover-duration);
+}
+
+.logoloop__list {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--logoloop-gap);
+  margin: 0;
+  padding: 0 var(--logoloop-gap) 0 0;
+  list-style: none;
+}
+
+.logoloop__item {
+  position: relative;
+  flex: 0 0 auto;
+  min-width: 92px;
+}
+
+.logoloop__content {
+  display: flex;
+  min-height: 112px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #dfe2ed;
+  text-decoration: none;
+}
+
+.logoloop__content img {
+  display: block;
+  width: auto;
+  max-width: 156px;
+  height: var(--logoloop-logo-height);
+  object-fit: contain;
+  image-rendering: auto;
+  -webkit-user-drag: none;
+  transition: transform .28s cubic-bezier(.2,.7,.2,1), filter .28s ease;
+}
+
+.logoloop__label {
+  color: #c3c8d7;
+  font: 600 .68rem/1.2 var(--font-interface);
+  text-align: center;
+  white-space: nowrap;
+  transition: color .2s ease;
+}
+
+.logoloop--scale-hover .logoloop__item:hover img {
+  transform: scale(1.14);
+  filter: drop-shadow(0 0 12px rgba(198,179,255,.42));
+}
+
+.logoloop--scale-hover .logoloop__item:hover .logoloop__label {
+  color: #fff;
+}
+
+:root[data-theme='light'] .logoloop__label {
+  color: #38344c;
+  font-weight: 700;
+}
+
+:root[data-theme='light'] .logoloop--scale-hover .logoloop__item:hover .logoloop__label {
+  color: #171525;
+}
+
+@keyframes logoloop-right {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes logoloop-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logoloop__content img,.logoloop__label { transition: none; }
+}
+
+/* This loop is explicitly requested to keep moving, including reduced-motion environments. */
+@media (prefers-reduced-motion: reduce) {
+  .logoloop .logoloop__track {
+    animation-duration: var(--logoloop-duration) !important;
+    animation-iteration-count: infinite !important;
+    animation-timing-function: linear !important;
+  }
+}

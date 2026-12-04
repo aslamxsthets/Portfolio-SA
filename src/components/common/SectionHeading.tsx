@@ -9,7 +9,6 @@ interface SectionHeadingProps {
 }
 
 export const SectionHeading: React.FC<SectionHeadingProps> = ({
-  chapter,
   title,
   subtitle,
   badge,
@@ -18,14 +17,15 @@ export const SectionHeading: React.FC<SectionHeadingProps> = ({
   const isCenter = align === 'center';
 
   return (
-    <div className={`mb-8 ${isCenter ? 'text-center' : 'text-left'}`}>
-      <h2 className="gta-heading text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-[#fff1cf] relative inline-block">
+    <div className={`section-heading mb-10 ${isCenter ? 'text-center' : 'text-left'}`}>
+      {badge && <p className="eyebrow mb-3">{badge}</p>}
+      <h2 className="section-title relative inline-block">
         {title}
-        <span className="block h-1 w-20 bg-[#d97732] mt-2 transition-all duration-300 group-hover:w-full mx-auto" />
+        <span className="section-heading-rule" />
       </h2>
 
       {subtitle && (
-        <p className={`mt-3 text-[#4c4a3e] dark:text-neutral-400 max-w-2xl text-sm sm:text-base leading-relaxed ${isCenter ? 'mx-auto' : ''}`}>
+        <p className={`section-heading-copy ${isCenter ? 'mx-auto' : ''}`}>
           {subtitle}
         </p>
       )}

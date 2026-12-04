@@ -1,55 +1,27 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { SectionHeading } from '../common/SectionHeading';
 import { certificationsData } from '../../data/certifications';
-import { soundEngine } from '../../utils/sound';
-import { ShieldCheck, Clock, Award, CheckCircle, Search } from 'lucide-react';
+import { Clock, Award, CheckCircle } from 'lucide-react';
+import { ParallaxCarousel } from '../common/ParallaxCarousel';
 
 export const Certifications: React.FC = () => {
-  const [filter, setFilter] = useState<'ALL' | 'COMPLETED' | 'IN PROGRESS'>('ALL');
-
-  const filteredCerts = certificationsData.filter((c) => {
-    if (filter === 'ALL') return true;
-    return c.status === filter;
-  });
-
   return (
-    <section id="certifications" className="gta-section-alt py-16 sm:py-20 px-4 sm:px-6 relative">
+    <section id="certifications" className="site-section site-section-muted px-4 sm:px-6">
       <div className="max-w-6xl mx-auto">
         <SectionHeading
-          chapter="CHAPTER 07"
           badge="ACCREDITATION"
-          title="COMPLETED MISSIONS"
-          subtitle="Selected cybersecurity and systems learning completed through Cisco and Linux-focused training."
+          title="Certifications"
+          subtitle="Cybersecurity, networking, programming, and Linux training."
         />
 
-        {/* Filter buttons */}
-        <div className="flex items-center justify-center gap-2 mb-10">
-          {(['ALL', 'COMPLETED', 'IN PROGRESS'] as const).map((opt) => (
-            <button
-              key={opt}
-              onClick={() => {
-                soundEngine.playWhoosh();
-                setFilter(opt);
-              }}
-              className={`px-4 py-1.5 rounded-full text-xs font-mono font-bold transition-all duration-200 ${
-                filter === opt
-                  ? 'bg-red-600 text-white shadow-sm'
-                  : 'bg-[#11130f] text-[#f0dfbd] border border-[#d3ac51]/50 hover:border-[#d3ac51]'
-              }`}
-            >
-              {opt} ({opt === 'ALL' ? certificationsData.length : certificationsData.filter(c => c.status === opt).length})
-            </button>
-          ))}
-        </div>
-
         {/* Collectible Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filteredCerts.map((cert) => {
+        <ParallaxCarousel label="Completed missions carousel">
+          {certificationsData.map((cert) => {
             const isCompleted = cert.status === 'COMPLETED';
             return (
               <div
                 key={cert.id}
-                className="group relative p-5 rounded-sm bg-[#252820] border border-[#d3ac51]/60 shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between"
+                className="parallax-card group relative p-5 rounded-sm bg-[#252820] border border-[#d3ac51]/60 shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
@@ -89,7 +61,7 @@ export const Certifications: React.FC = () => {
               </div>
             );
           })}
-        </div>
+        </ParallaxCarousel>
       </div>
     </section>
   );
