@@ -11,11 +11,9 @@ import { Achievements } from './components/Achievements/Achievements';
 import { Certifications } from './components/Certifications/Certifications';
 import { Contact } from './components/Contact/Contact';
 import { Footer } from './components/Footer/Footer';
-import { ResumeModal } from './components/Resume/ResumeModal';
 import { CursorWave } from './components/common/CursorWave';
 
 export default function App() {
-  const [isResumeOpen, setIsResumeOpen] = useState(false);
   const [introVisible, setIntroVisible] = useState(true);
   const [introLeaving, setIntroLeaving] = useState(false);
   const reducedMotion = useReducedMotion();
@@ -57,7 +55,7 @@ export default function App() {
       <Navbar />
 
       <main id="main-content" className="relative z-10">
-        <Hero onOpenResume={() => setIsResumeOpen(true)} reducedMotion={reducedMotion} />
+        <Hero reducedMotion={reducedMotion} />
         <About />
         <Education />
         <Skills />
@@ -70,7 +68,6 @@ export default function App() {
 
       <Footer />
 
-      <ResumeModal isOpen={isResumeOpen} onClose={() => setIsResumeOpen(false)} />
     </div>
   );
 }

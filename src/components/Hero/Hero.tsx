@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { profileData } from '../../data/profile';
-import { ArrowDown, Compass, FolderGit2, Github, Linkedin, UsersRound } from 'lucide-react';
+import { ArrowDown, Compass, FileText, FolderGit2, Github, Linkedin, UsersRound } from 'lucide-react';
 import { motion, useScroll, useTransform, type Variants } from 'motion/react';
 
 const heroSequence: Variants = {
@@ -14,7 +14,6 @@ const heroReveal: Variants = {
 };
 
 interface HeroProps {
-  onOpenResume: () => void;
   reducedMotion?: boolean;
 }
 
@@ -82,6 +81,18 @@ export const Hero: React.FC<HeroProps> = ({ reducedMotion = false }) => {
             <FolderGit2 className="w-4 h-4" />
             <span>VIEW PROJECTS</span>
           </button>
+
+          <a
+            id="btn-hero-resume"
+            href={`${import.meta.env.BASE_URL}Resume/Aslam%20Javeed%20Resume.pdf`}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Open Aslam Javeed M's resume PDF in a new tab"
+            className="hero-action"
+          >
+            <FileText className="w-4 h-4" aria-hidden="true" />
+            <span>RESUME</span>
+          </a>
         </motion.div>
 
         <motion.div variants={heroReveal} className="hero-socials flex flex-wrap items-center gap-2 sm:gap-3 mt-6 max-w-full">
