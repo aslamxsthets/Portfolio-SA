@@ -3,14 +3,7 @@ import { useState, useEffect } from 'react';
 export type ThemeMode = 'light' | 'dark';
 
 export function useTheme() {
-  const [theme, setTheme] = useState<ThemeMode>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('aslam_theme') as ThemeMode;
-      if (saved) return saved;
-      return 'dark';
-    }
-    return 'dark';
-  });
+  const [theme, setTheme] = useState<ThemeMode>('dark');
 
   useEffect(() => {
     const root = document.documentElement;
