@@ -259,3 +259,110 @@ html.theme-fade,html.theme-fade *,html.theme-fade *::before,html.theme-fade *::a
 :root[data-theme='light'] .site-section [class~="border-[#d3ac51]"],:root[data-theme='light'] .site-section [class*="border-[#d3ac51]/"] { border-color: rgba(65,55,95,.17) !important; }
 :root[data-theme='light'] .electric-border { background: rgba(255,255,255,.91); }
 :root[data-theme='light'] .cursor-wave { opacity: .9; }
+
+/* Tablet and touch layouts */
+@media (max-width: 900px) {
+  .site-section { padding-top: 6rem; padding-bottom: 5rem; }
+  .profile-card { grid-template-columns: minmax(210px, 34%) minmax(0, 1fr); }
+  .profile-card-copy { min-width: 0; }
+  .profile-card-photo-wrap,.profile-card-photo { min-height: 340px; }
+  .cert-carousel-card { width: min(78vw, 620px); }
+}
+
+@media (max-width: 760px) {
+  .profile-card { grid-template-columns: 1fr; }
+  .profile-card-photo-wrap { min-height: 0; height: clamp(230px, 48vw, 340px); }
+  .profile-card-photo { min-height: 0; height: 100%; }
+  .profile-card-copy { padding: clamp(1.25rem, 5vw, 2rem); }
+}
+
+@media (max-width: 640px) {
+  html { scroll-padding-top: 1rem; }
+  .site-section { min-height: 100svh; padding: 5.5rem 1rem 4rem; scroll-margin-top: .5rem; }
+
+  /* Let the hero grow with its content instead of clipping links on short screens. */
+  .home-hero { height: auto; min-height: max(760px, 125svh); padding: .5rem; overflow: clip; }
+  .home-sticky { min-height: calc(100svh - 1rem); overflow: visible; }
+  .home-expand-frame { width: calc(100% - .5rem) !important; height: calc(100svh - 1rem) !important; min-width: 0; border-radius: 22px !important; }
+  .home-content { width: 100%; min-height: calc(100svh - 1rem); padding: 5rem .65rem 2.25rem; align-items: center; justify-content: center; text-align: center; }
+  .hero-title { max-width: 100%; font-size: clamp(2rem, 10.5vw, 4rem); letter-spacing: -.065em; line-height: 1; overflow-wrap: anywhere; }
+  .hero-role { margin-top: .9rem; font-size: clamp(.78rem, 3.5vw, .95rem); letter-spacing: .12em; }
+  .hero-handle { font-size: .8rem; overflow-wrap: anywhere; }
+  .hero-summary { max-width: 34rem; font-size: .94rem; line-height: 1.65; }
+  .hero-actions { width: 100%; justify-content: center; gap: .55rem; margin-top: 1.4rem; }
+  .hero-action { min-height: 44px; padding: .65rem .8rem; font-size: .68rem; }
+  .hero-socials { justify-content: center; gap: .5rem; margin-top: 1rem; }
+  .hero-scroll-hint { display: inline-flex; align-items: center; gap: .45rem; margin-top: 1.35rem; font-size: .62rem; }
+
+  .site-nav-shell { gap: .5rem; padding: .35rem .45rem; }
+  .nav-icon-button { width: 44px; height: 44px; flex: 0 0 44px; }
+  .nav-brand { max-width: min(46vw, 12rem); font-size: .65rem; }
+
+  /* Keep the terminal menu reachable on short portrait and landscape screens. */
+  .terminal-menu-overlay { display: block; padding: calc(4rem + env(safe-area-inset-top)) .65rem calc(1rem + env(safe-area-inset-bottom)); }
+  .terminal-menu-window { width: 100%; margin: 0 auto; }
+  .terminal-menu-top { min-height: 52px; gap: .5rem; padding-inline: .7rem; font-size: .62rem; }
+  .terminal-menu-top > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .terminal-menu-close { width: 44px; height: 44px; flex: 0 0 44px; }
+  .terminal-menu-intro { padding: 1rem .9rem .65rem; font-size: .7rem; }
+  .terminal-menu-response { white-space: normal; }
+  .terminal-menu-links { grid-template-columns: 1fr; gap: .45rem; padding: .55rem .7rem 1rem; }
+  .terminal-menu-link { min-height: 48px; gap: .55rem; padding: .65rem .7rem; font-size: .72rem; }
+  .terminal-menu-index { flex: 0 0 1.35rem; }
+  .terminal-menu-link > span:nth-child(2) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .terminal-menu-label { flex: 0 1 auto; max-width: 7.5rem; }
+  .terminal-menu-footer { padding: .7rem; font-size: .56rem; }
+
+  .logoloop { --logoloop-gap: 22px !important; --logoloop-logo-height: 46px !important; }
+  .logoloop__item { min-width: 78px; }
+  .logoloop__content { min-height: 94px; gap: 8px; }
+  .logoloop__label { max-width: 100px; font-size: .62rem; white-space: normal; }
+
+  .parallax-carousel-track { gap: .8rem; padding: .75rem .25rem 1.25rem; scroll-padding-inline: .25rem; }
+  .parallax-carousel-track > * { flex-basis: min(330px, 88vw); }
+  .parallax-carousel-track .parallax-card { min-height: 290px; }
+  .parallax-carousel-track .project-card { min-height: 380px; }
+  #certifications .parallax-carousel-track > * { flex-basis: min(280px, 82vw); }
+  #certifications .parallax-carousel-track .parallax-card { min-height: 220px; }
+
+  .cert-carousel { height: min(112vw, 440px); min-height: 290px; }
+  .cert-carousel-card { width: 82vw; }
+  .cert-carousel-card[data-position="-1"] { transform: translate(-50%,-50%) translateX(-57%) rotateY(14deg) scale(.78); }
+  .cert-carousel-card[data-position="1"] { transform: translate(-50%,-50%) translateX(57%) rotateY(-14deg) scale(.78); }
+  .cert-carousel-control { width: 44px; height: 44px; }
+  .cert-carousel-control.left { left: .35rem; }
+  .cert-carousel-control.right { right: .35rem; }
+
+  .electric-border { border-radius: 16px; }
+  .form-field { min-height: 48px; padding-block: .75rem; font-size: 16px !important; }
+  .site-section .electric-border button[title="Copy email"],
+  .site-section .electric-border button[title="Copy phone"] { display: grid; min-width: 44px; min-height: 44px; flex: 0 0 44px; place-items: center; }
+  .site-section .electric-border > form,
+  .site-section form.electric-border { min-width: 0; }
+
+  .footer-link { width: 44px; height: 44px; }
+  .site-footer > div { text-align: center; }
+}
+
+@media (max-width: 380px) {
+  .site-section { padding-inline: .75rem; }
+  .home-content { padding-inline: .35rem; }
+  .hero-title { font-size: clamp(1.85rem, 10.2vw, 2.4rem); }
+  .hero-action { gap: .4rem; padding-inline: .65rem; font-size: .64rem; }
+  .nav-brand { max-width: 42vw; }
+  .terminal-menu-label { max-width: 5.5rem; font-size: .53rem; }
+  .terminal-menu-link { gap: .4rem; padding-inline: .55rem; }
+  .terminal-menu-index { flex-basis: 1.1rem; }
+}
+
+@media (max-height: 540px) and (max-width: 900px) {
+  .terminal-menu-overlay { align-content: start; padding-top: calc(3.5rem + env(safe-area-inset-top)); }
+  .terminal-menu-intro { padding-block: .7rem .4rem; }
+  .terminal-menu-links { gap: .35rem; padding-block: .4rem .7rem; }
+  .terminal-menu-link { min-height: 42px; padding-block: .45rem; }
+}
+
+@media (hover: none) {
+  .profile-card { transform: none; }
+  .logoloop__content img { transition: none; }
+}
