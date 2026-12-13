@@ -23,6 +23,11 @@ export interface LogoLoopProps {
   className?: string;
 }
 
+const wrapLoopOffset = (offset: number, width: number) => {
+  if (width <= 0) return 0;
+  return ((offset % width) + width) % width - width;
+};
+
 export const LogoLoop: React.FC<LogoLoopProps> = ({
   logos,
   speed = 120,
@@ -40,8 +45,12 @@ export const LogoLoop: React.FC<LogoLoopProps> = ({
 }) => {
   const listRef = useRef<HTMLUListElement>(null);
   const loopRef = useRef<HTMLDivElement>(null);
-  const dragRef = useRef<{ pointerId: number; lastX: number } | null>(null);
-  const dragOffsetRef = useRef(0);
+  const dragRef = useRef<{
+    pointerId: number;
+    lastX: number;
+    position: number;
+    animationOffset: number;
+  } | null>(null);
   const loopWidthRef = useRef(0);
   const [loopDuration, setLoopDuration] = useState(90);
   const loopDirection = speed < 0 ? (direction === 'right' ? 'left' : 'right') : direction;
@@ -52,9 +61,10 @@ export const LogoLoop: React.FC<LogoLoopProps> = ({
     if (!list) return;
 
     const updateDuration = () => {
-      if (list.scrollWidth > 0) {
-        loopWidthRef.current = list.scrollWidth;
-        setLoopDuration(list.scrollWidth / absoluteSpeed);
+      const width = list.getBoundingClientRect().width;
+      if (width > 0) {
+        loopWidthRef.current = width;
+        setLoopDuration(width / absoluteSpeed);
       }
     };
 
@@ -63,6 +73,26 @@ export const LogoLoop: React.FC<LogoLoopProps> = ({
     observer.observe(list);
     return () => observer.disconnect();
   }, [absoluteSpeed, logos]);
+
+  const finishDrag = (pointerId: number, root: HTMLDivElement) => {
+    const drag = dragRef.current;
+    const track = loopRef.current;
+    const loopWidth = loopWidthRef.current;
+    if (!drag || drag.pointerId !== pointerId || !track || loopWidth <= 0) return;
+
+    const phase = loopDirection === 'left'
+      ? -drag.position / loopWidth
+      : (drag.position + loopWidth) / loopWidth;
+    const normalizedPhase = ((phase % 1) + 1) % 1;
+    const duration = Number.parseFloat(window.getComputedStyle(track).animationDuration) || loopDuration;
+
+    track.style.animationDelay = `-${normalizedPhase * duration}s`;
+    void window.getComputedStyle(track).transform;
+    track.style.translate = '';
+    track.style.animationPlayState = '';
+    dragRef.current = null;
+    delete root.dataset.dragging;
+  };
 
   const style = useMemo<React.CSSProperties>(() => ({
     width,
@@ -86,32 +116,45 @@ export const LogoLoop: React.FC<LogoLoopProps> = ({
       data-pause-on-hover={pauseOnHover ? '' : undefined}
       data-hover-speed={hoverSpeed}
       onPointerDown={(event) => {
-        if (event.button !== 0) return;
+        const track = loopRef.current;
+        const loopWidth = loopWidthRef.current;
+        if (event.button !== 0 || !track || loopWidth <= 0) return;
         event.preventDefault();
-        dragRef.current = { pointerId: event.pointerId, lastX: event.clientX };
+        track.style.animationPlayState = 'paused';
+        const transform = window.getComputedStyle(track).transform;
+        const animationOffset = transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m41;
+        const position = wrapLoopOffset(animationOffset, loopWidth);
+        track.style.translate = `${position - animationOffset}px 0`;
+        dragRef.current = {
+          pointerId: event.pointerId,
+          lastX: event.clientX,
+          position,
+          animationOffset,
+        };
         event.currentTarget.dataset.dragging = '';
         event.currentTarget.setPointerCapture(event.pointerId);
       }}
       onPointerMove={(event) => {
-        if (dragRef.current?.pointerId !== event.pointerId || !loopRef.current) return;
-        const delta = event.clientX - dragRef.current.lastX;
-        dragRef.current.lastX = event.clientX;
+        const drag = dragRef.current;
+        const track = loopRef.current;
+        if (drag?.pointerId !== event.pointerId || !track) return;
+        const delta = event.clientX - drag.lastX;
+        drag.lastX = event.clientX;
         const loopWidth = loopWidthRef.current;
         if (loopWidth > 0) {
-          dragOffsetRef.current += delta;
-          dragOffsetRef.current %= loopWidth;
-          loopRef.current.style.translate = `${dragOffsetRef.current}px 0`;
+          drag.position = wrapLoopOffset(drag.position + delta, loopWidth);
+          track.style.translate = `${drag.position - drag.animationOffset}px 0`;
         }
       }}
       onPointerUp={(event) => {
         if (dragRef.current?.pointerId !== event.pointerId) return;
-        dragRef.current = null;
-        delete event.currentTarget.dataset.dragging;
-        event.currentTarget.releasePointerCapture(event.pointerId);
+        finishDrag(event.pointerId, event.currentTarget);
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+          event.currentTarget.releasePointerCapture(event.pointerId);
+        }
       }}
       onPointerCancel={(event) => {
-        dragRef.current = null;
-        delete event.currentTarget.dataset.dragging;
+        finishDrag(event.pointerId, event.currentTarget);
       }}
     >
       <div className="logoloop__track" ref={loopRef}>

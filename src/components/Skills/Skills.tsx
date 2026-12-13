@@ -52,7 +52,7 @@ export const Skills: React.FC = () => (
     </div>
     <LogoLoop
       logos={logos}
-      direction="right"
+      direction="left"
       speed={42}
       logoHeight={58}
       gap={56}
