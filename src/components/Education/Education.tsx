@@ -4,7 +4,7 @@ import { GraduationCap } from 'lucide-react';
 
 export const Education: React.FC = () => {
   return (
-    <section id="education" className="site-section site-section-muted px-4 sm:px-6">
+    <section id="education" className="site-section px-4 sm:px-6">
       <div className="max-w-4xl mx-auto">
         <SectionHeading
           badge="EDUCATION"
@@ -12,7 +12,7 @@ export const Education: React.FC = () => {
           subtitle="Focused academic training in Internet of Things, Cybersecurity and Blockchain Technology."
         />
 
-        <div className="mt-10 rounded-2xl bg-[#252820] border border-[#d3ac51]/60 shadow-md p-6 sm:p-8">
+        <div className="animated-card mt-10 rounded-2xl bg-[#252820] border border-[#d3ac51]/60 shadow-md p-6 sm:p-8">
           <div className="flex items-start gap-4">
             <div className="p-3 rounded-2xl bg-red-600/10 text-red-600 border border-red-500/20">
               <GraduationCap className="w-6 h-6" />

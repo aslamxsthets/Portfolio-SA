@@ -2,13 +2,13 @@ import React, { useState } from 'react';
 import { projectsData } from '../../data/projects';
 import { ProjectItem } from '../../types';
 import { ProjectModal } from './ProjectModal';
-import { ParallaxCarousel } from '../common/ParallaxCarousel';
+import DepthCarousel from '../common/DepthCarousel';
 import { soundEngine } from '../../utils/sound';
 
 export const Projects: React.FC = () => {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   return (
-    <section id="projects" className="site-section site-section-muted px-4 sm:px-6">
+    <section id="projects" className="site-section px-4 sm:px-6">
       <div className="max-w-6xl mx-auto">
         <div className="mb-8 text-center">
           <div className="eyebrow mb-2">Selected Work</div>
@@ -17,12 +17,16 @@ export const Projects: React.FC = () => {
           </h3>
         </div>
 
-        {/* Draggable work carousel */}
-        <ParallaxCarousel label="Projects carousel">
+        <DepthCarousel
+          label="Projects carousel"
+          cardWidth={350}
+          cardHeight={430}
+          className="depth-carousel--projects"
+        >
           {projectsData.map((project) => (
             <div
               key={project.id}
-              className="parallax-card project-card group relative rounded-sm p-6 bg-[#252820] text-[#f0dfbd] border-2 border-[#4f6841] dark:border-neutral-700 shadow-md hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 flex flex-col justify-between overflow-hidden cursor-pointer"
+              className="animated-card parallax-card project-card group relative rounded-sm p-6 bg-[#252820] text-[#f0dfbd] border-2 border-[#4f6841] dark:border-neutral-700 shadow-md hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 flex flex-col justify-between overflow-hidden cursor-pointer"
               onClick={() => {
                 soundEngine.playWhoosh();
                 setSelectedProject(project);
@@ -81,7 +85,7 @@ export const Projects: React.FC = () => {
               </div>
             </div>
           ))}
-        </ParallaxCarousel>
+        </DepthCarousel>
       </div>
 
       {/* Project Deep Modal */}

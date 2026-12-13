@@ -11,7 +11,7 @@ import { Achievements } from './components/Achievements/Achievements';
 import { Certifications } from './components/Certifications/Certifications';
 import { Contact } from './components/Contact/Contact';
 import { Footer } from './components/Footer/Footer';
-import { CursorWave } from './components/common/CursorWave';
+import LightRays from './components/common/LightRays';
 
 export default function App() {
   const [introVisible, setIntroVisible] = useState(true);
@@ -51,7 +51,7 @@ export default function App() {
           <span className="sr-only">Aslam Javeed M</span>
         </div>
       )}
-      <CursorWave />
+      <LightRays className="light-rays--background" />
       <Navbar />
 
       <main id="main-content" className="relative z-10">

@@ -2,11 +2,11 @@ import React from 'react';
 import { SectionHeading } from '../common/SectionHeading';
 import { certificationsData } from '../../data/certifications';
 import { Clock, Award, CheckCircle } from 'lucide-react';
-import { ParallaxCarousel } from '../common/ParallaxCarousel';
+import DepthCarousel from '../common/DepthCarousel';
 
 export const Certifications: React.FC = () => {
   return (
-    <section id="certifications" className="site-section site-section-muted px-4 sm:px-6">
+    <section id="certifications" className="site-section px-4 sm:px-6">
       <div className="max-w-6xl mx-auto">
         <SectionHeading
           badge="ACCREDITATION"
@@ -15,13 +15,18 @@ export const Certifications: React.FC = () => {
         />
 
         {/* Collectible Cards Grid */}
-        <ParallaxCarousel label="Completed missions carousel">
+        <DepthCarousel
+          label="Completed missions carousel"
+          cardWidth={300}
+          cardHeight={250}
+          className="depth-carousel--certifications"
+        >
           {certificationsData.map((cert) => {
             const isCompleted = cert.status === 'COMPLETED';
             return (
               <div
                 key={cert.id}
-                className="parallax-card group relative p-5 rounded-sm bg-[#252820] border border-[#d3ac51]/60 shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between"
+                className="animated-card parallax-card group relative p-5 rounded-sm bg-[#252820] border border-[#d3ac51]/60 shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
@@ -61,7 +66,7 @@ export const Certifications: React.FC = () => {
               </div>
             );
           })}
-        </ParallaxCarousel>
+        </DepthCarousel>
       </div>
     </section>
   );

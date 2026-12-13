@@ -107,11 +107,10 @@ export const Navbar: React.FC<NavbarProps> = () => {
     <header className="fixed inset-x-0 top-0 z-40 px-3 sm:px-6 py-3 transition-all duration-300">
       <nav
         aria-label="Main Navigation"
-        className={`site-nav-shell w-fit max-w-full ml-auto flex items-center justify-end gap-4 transition-all duration-300 px-2 sm:px-3 py-2 ${
+        className={`site-nav-shell glass-ui-shell w-fit max-w-full ml-auto flex items-center justify-end gap-4 transition-all duration-300 px-2 sm:px-3 py-2 ${
           isScrolled ? 'shadow-md' : ''
         }`}
       >
-        <a href="#home" className="nav-brand" onClick={(event) => { event.preventDefault(); handleNavClick('#home'); }}>@Erebus.D.Akuma</a>
         <div className="flex items-center justify-end gap-2 sm:gap-3">
           <button
             type="button"
@@ -120,7 +119,7 @@ export const Navbar: React.FC<NavbarProps> = () => {
             aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
             aria-pressed={theme === 'dark'}
             data-ink-live=""
-            className="nav-icon-button theme-toggle"
+            className="nav-icon-button theme-toggle glass-ui-control"
           >
             <svg viewBox="0 0 24 24" className="theme-toggle__icon" fill="none" aria-hidden="true">
               <g className="theme-toggle__rays" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
@@ -138,7 +137,7 @@ export const Navbar: React.FC<NavbarProps> = () => {
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileMenuOpen}
             aria-controls="site-terminal-menu"
-            className="nav-icon-button"
+            className="nav-icon-button glass-ui-control"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -148,7 +147,7 @@ export const Navbar: React.FC<NavbarProps> = () => {
       {mobileMenuOpen && (
         <div id="site-terminal-menu" className="terminal-menu-overlay" role="dialog" aria-modal="true" aria-label="Terminal navigation">
           <div className="terminal-menu-window">
-          <div className="terminal-menu-top"><div className="terminal-menu-lights"><i /><i /><i /></div><span>aslam@erebus: ~/portfolio/navigation</span><button onClick={() => setMobileMenuOpen(false)} className="terminal-menu-close" aria-label="Close menu"><X /></button></div>
+          <div className="terminal-menu-top"><div className="terminal-menu-lights"><i /><i /><i /></div><span>aslam@erebus: ~/portfolio/navigation</span><button onClick={() => setMobileMenuOpen(false)} className="terminal-menu-close glass-ui-control" aria-label="Close menu"><X /></button></div>
           <div className="terminal-menu-intro"><p><span>aslam@erebus</span>:<b>~</b>$ ls ./sections<span className="terminal-command-cursor" aria-hidden="true" /></p><p className="terminal-menu-response">Select a destination to navigate through the portfolio.</p></div>
           <nav className="terminal-menu-links" aria-label="Portfolio sections">
             {NAV_ITEMS.map((item) => {
@@ -163,7 +162,7 @@ export const Navbar: React.FC<NavbarProps> = () => {
                   }}
                   className={`terminal-menu-link ${
                     isActive ? 'is-active' : ''
-                  }`}
+                  } glass-ui-control`}
                 >
                   <span className="terminal-menu-index">{String(NAV_ITEMS.indexOf(item) + 1).padStart(2, '0')}</span>
                   <span><i>cd</i> ./{item.href.slice(1)}</span>

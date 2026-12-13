@@ -117,16 +117,10 @@ export const Contact: React.FC = () => {
     setTimeout(() => setCopiedField(null), 2000);
   };
 
-  const trackElectricBorder = (event: React.PointerEvent<HTMLDivElement>) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    event.currentTarget.style.setProperty('--electric-x', `${event.clientX - rect.left}px`);
-    event.currentTarget.style.setProperty('--electric-y', `${event.clientY - rect.top}px`);
-  };
-
   return (
     <section
       id="contact"
-      className="site-section site-section-muted px-4 sm:px-6 relative"
+      className="site-section px-4 sm:px-6 relative"
     >
       <div className="max-w-6xl mx-auto">
         <SectionHeading
@@ -140,7 +134,7 @@ export const Contact: React.FC = () => {
           {/* Contact Details Column */}
           <div className="lg:col-span-5 flex flex-col justify-between space-y-6">
 
-            <div onPointerMove={trackElectricBorder} className="electric-border p-6 sm:p-8 text-[#f0dfbd]">
+            <div className="animated-card p-6 sm:p-8 text-[#f0dfbd]">
 
               <span className="text-xs font-mono font-bold text-red-600 dark:text-red-400 uppercase tracking-widest block mb-2">
                 CONTACT DETAILS
@@ -275,8 +269,7 @@ export const Contact: React.FC = () => {
 
             <form
               onSubmit={handleSubmit}
-              onPointerMove={trackElectricBorder}
-              className="electric-border p-6 sm:p-8 text-[#f0dfbd] flex flex-col justify-between h-full"
+              className="animated-card p-6 sm:p-8 text-[#f0dfbd] flex flex-col justify-between h-full"
             >
 
               <div>
