@@ -48,7 +48,6 @@ export const LogoLoop: React.FC<LogoLoopProps> = ({
   const dragRef = useRef<{
     pointerId: number;
     startX: number;
-    lastX: number;
     moved: boolean;
     position: number;
     animationOffset: number;
@@ -86,12 +85,22 @@ export const LogoLoop: React.FC<LogoLoopProps> = ({
       ? -drag.position / loopWidth
       : (drag.position + loopWidth) / loopWidth;
     const normalizedPhase = ((phase % 1) + 1) % 1;
-    const duration = Number.parseFloat(window.getComputedStyle(track).animationDuration) || loopDuration;
+    const durationValue = window.getComputedStyle(track).animationDuration;
+    const parsedDuration = Number.parseFloat(durationValue) || loopDuration;
+    const duration = durationValue.endsWith('ms') ? parsedDuration / 1000 : parsedDuration;
+    const animation = track.getAnimations()[0];
 
-    track.style.animationDelay = `-${normalizedPhase * duration}s`;
-    void window.getComputedStyle(track).transform;
+    if (animation) {
+      animation.pause();
+      animation.currentTime = normalizedPhase * duration * 1000;
+    } else {
+      track.style.animationDelay = `-${normalizedPhase * duration}s`;
+    }
+
     track.style.translate = '';
+    void window.getComputedStyle(track).transform;
     track.style.animationPlayState = '';
+    animation?.play();
     dragRef.current = null;
     delete root.dataset.dragging;
   };
@@ -122,7 +131,6 @@ export const LogoLoop: React.FC<LogoLoopProps> = ({
         dragRef.current = {
           pointerId: event.pointerId,
           startX: event.clientX,
-          lastX: event.clientX,
           moved: false,
           position: 0,
           animationOffset: 0,
@@ -138,14 +146,12 @@ export const LogoLoop: React.FC<LogoLoopProps> = ({
           track.style.animationPlayState = 'paused';
           const transform = window.getComputedStyle(track).transform;
           drag.animationOffset = transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m41;
-          drag.position = wrapLoopOffset(drag.animationOffset, loopWidth);
           drag.moved = true;
           event.currentTarget.dataset.dragging = '';
           event.currentTarget.setPointerCapture(event.pointerId);
         }
         event.preventDefault();
-        drag.position = wrapLoopOffset(drag.position + event.clientX - drag.lastX, loopWidth);
-        drag.lastX = event.clientX;
+        drag.position = wrapLoopOffset(drag.animationOffset + event.clientX - drag.startX, loopWidth);
         if (loopWidth > 0) {
           track.style.translate = `${drag.position - drag.animationOffset}px 0`;
         }
