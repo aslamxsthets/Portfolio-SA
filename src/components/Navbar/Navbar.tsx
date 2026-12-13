@@ -30,7 +30,12 @@ export const Navbar: React.FC<NavbarProps> = () => {
     const canvas = themeCanvasRef.current;
     const button = themeButtonRef.current;
     if (!canvas || !button) return;
-    const ink = new InkTransition(canvas, button, {}, setTheme);
+    const ink = new InkTransition(
+      canvas,
+      button,
+      { webgl: !window.matchMedia('(max-width: 640px)').matches },
+      setTheme,
+    );
     inkTransitionRef.current = ink;
     return () => {
       ink.destroy();
@@ -88,7 +93,8 @@ export const Navbar: React.FC<NavbarProps> = () => {
     setActiveSection(href.slice(1));
     const element = document.querySelector(href);
     if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+      const behavior = window.matchMedia('(max-width: 640px)').matches ? 'auto' : 'smooth';
+      element.scrollIntoView({ behavior, block: 'center', inline: 'nearest' });
     }
   };
 

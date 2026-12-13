@@ -80,14 +80,22 @@ export async function capturePage(theme: Theme, scale: number, maxTextureSize: n
       const probe = doc.createElement('canvas');
       probe.width = probe.height = 1;
       const ctx = probe.getContext('2d', { willReadFrequently: true });
+      const colorCache = new Map<string, string>();
+      const unsupportedColor = /(?:oklch|oklab|color)\(/i;
       const toRgba = (value: string) => {
-        if (!ctx || !value || value === 'none' || value === 'transparent') return value;
+        if (!ctx || !value || value === 'none' || value === 'transparent' || !unsupportedColor.test(value)) {
+          return value;
+        }
+        const cached = colorCache.get(value);
+        if (cached) return cached;
         ctx.clearRect(0, 0, 1, 1);
         ctx.fillStyle = '#000';
         ctx.fillStyle = value;
         ctx.fillRect(0, 0, 1, 1);
         const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
-        return `rgba(${r}, ${g}, ${b}, ${a / 255})`;
+        const rgba = `rgba(${r}, ${g}, ${b}, ${a / 255})`;
+        colorCache.set(value, rgba);
+        return rgba;
       };
       const normalizeColorFunctions = (value: string) =>
         value.replace(/(?:oklch|oklab|color)\([^)]*\)/gi, (color) => toRgba(color));
@@ -102,6 +110,7 @@ export async function capturePage(theme: Theme, scale: number, maxTextureSize: n
         el.style.borderLeftColor = toRgba(style.borderLeftColor);
         el.style.outlineColor = toRgba(style.outlineColor);
         el.style.textDecorationColor = toRgba(style.textDecorationColor);
+        el.style.webkitTextStrokeColor = toRgba(style.webkitTextStrokeColor);
         el.style.boxShadow = 'none';
         el.style.textShadow = 'none';
         el.style.transition = 'none';

@@ -119,7 +119,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .ink-filter-defs { position: fixed; width: 0; height: 0; overflow: hidden; pointer-events: none; }
 html.theme-fade,html.theme-fade *,html.theme-fade *::before,html.theme-fade *::after { transition: background-color var(--theme-fade,.45s) ease,border-color var(--theme-fade,.45s) ease,color var(--theme-fade,.45s) ease,fill var(--theme-fade,.45s) ease,stroke var(--theme-fade,.45s) ease,box-shadow var(--theme-fade,.45s) ease !important; }
 ::view-transition-old(root) { z-index: 1; animation: none; }
-::view-transition-new(root) { z-index: 2; animation: ink-view-reveal var(--ink-view-duration,2.2s) cubic-bezier(.4,0,.2,1) both; transform-origin: var(--ink-view-x,50%) var(--ink-view-y,50%); }
+::view-transition-new(root) { z-index: 2; animation: ink-view-reveal var(--ink-view-duration,2.2s) cubic-bezier(.22,1,.36,1) both; transform-origin: var(--ink-view-x,50%) var(--ink-view-y,50%); }
 @keyframes ink-view-reveal { from { clip-path: circle(0 at var(--ink-view-x,50%) var(--ink-view-y,50%)); } to { clip-path: circle(160vmax at var(--ink-view-x,50%) var(--ink-view-y,50%)); } }
 
 /* Short tech intro shown on fresh visits and page refreshes. */
@@ -271,7 +271,8 @@ html.theme-fade,html.theme-fade *,html.theme-fade *::before,html.theme-fade *::a
 }
 
 @media (max-width: 640px) {
-  html { scroll-padding-top: 1rem; }
+  html { scroll-padding-top: 1rem; scroll-behavior: auto; }
+  header.fixed.inset-x-0.top-0 { top: max(1rem,env(safe-area-inset-top)); right: max(1rem,env(safe-area-inset-right)); left: auto; width: max-content; padding: 0; }
   .site-section { min-height: 100svh; padding: 5.5rem 1rem 4rem; scroll-margin-top: .5rem; }
 
   /* Let the hero grow with its content instead of clipping links on short screens. */
@@ -287,6 +288,8 @@ html.theme-fade,html.theme-fade *,html.theme-fade *::before,html.theme-fade *::a
   .hero-action { min-height: 44px; padding: .65rem .8rem; font-size: .68rem; }
   .hero-socials { justify-content: center; gap: .5rem; margin-top: 1rem; }
   .hero-scroll-hint { display: inline-flex; align-items: center; gap: .45rem; margin-top: 1.35rem; font-size: .62rem; }
+  .intro-loader-progress i { animation-duration: 1.1s; }
+  .site-nav-shell::after { animation-duration: 4s; }
 
   .site-nav-shell { gap: .5rem; padding: .35rem .45rem; }
   .nav-icon-button { width: 44px; height: 44px; flex: 0 0 44px; }

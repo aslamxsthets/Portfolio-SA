@@ -14,7 +14,7 @@ const EASE = 'power2.inOut';
 const FADE_OUT = 0.15;
 const RESIZE_DEBOUNCE_MS = 250;
 /** CSS cross-fade used without WebGL2, with reduced motion, or before snapshots are ready. */
-const CSS_FADE_S = 1.1;
+const cssFadeDuration = () => window.matchMedia('(max-width: 640px)').matches ? 0.45 : 1.1;
 
 /**
  * Spread shape over time. `growth`: base radius at progress 1 relative to the farthest
@@ -149,6 +149,7 @@ export class InkTransition {
   toggle(point?: Point, seed?: InkFrame['seed']): void {
     if (this.disposed) return;
     window.clearTimeout(this.replayTimer);
+    const compact = window.matchMedia('(max-width: 640px)').matches;
     // The live DOM always holds the latest target, so this is right even mid-transition.
     const to = otherTheme(getTheme());
     const renderer = this.renderer;
@@ -156,7 +157,7 @@ export class InkTransition {
     const key = layoutKey(scale);
     const interrupting = this.frame !== null;
 
-    if (renderer && !renderer.isLost && !reducedMotion.matches &&
+    if (!compact && renderer && !renderer.isLost && !reducedMotion.matches &&
       (!renderer.hasValid(to, key) || (!interrupting && !renderer.hasValid(getTheme(), key)))) {
       this.pendingToggle = { point };
       this.scheduleCapture(0);
@@ -166,6 +167,7 @@ export class InkTransition {
     const canAnimate =
       renderer !== null &&
       !renderer.isLost &&
+      !compact &&
       !reducedMotion.matches &&
       renderer.hasValid(to, key) &&
       (interrupting || renderer.hasValid(getTheme(), key));
@@ -173,7 +175,7 @@ export class InkTransition {
     if (!canAnimate || !renderer) {
       this.cancel();
       this.crossFade(to, point);
-      if (renderer && !reducedMotion.matches) this.scheduleCapture(0);
+      if (renderer && !compact && !reducedMotion.matches) this.scheduleCapture(0);
       return;
     }
 
@@ -307,9 +309,10 @@ export class InkTransition {
     };
     if (transitionDocument.startViewTransition) {
       const center = point ?? this.toggleCenter();
+      const compact = window.matchMedia('(max-width: 640px)').matches;
       root.style.setProperty('--ink-view-x', `${center.x}px`);
       root.style.setProperty('--ink-view-y', `${center.y}px`);
-      root.style.setProperty('--ink-view-duration', motion ? '2.2s' : '0.45s');
+      root.style.setProperty('--ink-view-duration', motion ? (compact ? '0.75s' : '2.2s') : '0.45s');
       root.classList.add('ink-view-active');
       try {
         const transition = transitionDocument.startViewTransition(() => {
@@ -317,7 +320,7 @@ export class InkTransition {
           this.onThemeChange?.(to);
         });
         if (motion) {
-          this.icon?.morphTo(to, { duration: inkParams.duration, ease: EASE, timeScale: 1 });
+          this.icon?.morphTo(to, { duration: compact ? 0.75 : inkParams.duration, ease: EASE, timeScale: 1 });
         } else {
           this.icon?.set(to);
         }
@@ -344,12 +347,14 @@ export class InkTransition {
 
   private startCssFade(to: Theme, motion: boolean): void {
     const root = document.documentElement;
+    const duration = cssFadeDuration();
     root.classList.add('theme-fade');
-    root.style.setProperty('--theme-fade', `${CSS_FADE_S}s`);
+    root.style.setProperty('--theme-fade', `${duration}s`);
     applyTheme(to, this.toggleButton);
     this.onThemeChange?.(to);
     if (motion) {
-      this.icon?.morphTo(to, { duration: CSS_FADE_S * 1.6, ease: 'power2.inOut', timeScale: 1 });
+      const compact = window.matchMedia('(max-width: 640px)').matches;
+      this.icon?.morphTo(to, { duration: duration * (compact ? 1 : 1.6), ease: 'power2.inOut', timeScale: 1 });
     } else {
       this.icon?.set(to);
     }
@@ -357,7 +362,7 @@ export class InkTransition {
     this.cssFadeTimer = window.setTimeout(() => {
       root.classList.remove('theme-fade');
       if (this.captureQueued) this.scheduleCapture(0);
-    }, CSS_FADE_S * 1000 + 50);
+    }, duration * 1000 + 50);
   }
 
   /**

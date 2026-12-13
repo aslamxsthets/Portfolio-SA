@@ -4,21 +4,33 @@ import { ArrowDown, Compass, FileText, FolderGit2, Github, Linkedin, UsersRound 
 import { motion, useScroll, useTransform, type Variants } from 'motion/react';
 import TechText from '../common/TechText';
 
-const heroSequence: Variants = {
+const heroSequence = (isMobile: boolean): Variants => ({
   hidden: { opacity: 0 },
-  visible: { opacity: 1, transition: { delayChildren: 0.12, staggerChildren: 0.1 } },
-};
+  visible: {
+    opacity: 1,
+    transition: {
+      delayChildren: isMobile ? 0.04 : 0.12,
+      staggerChildren: isMobile ? 0.055 : 0.1,
+    },
+  },
+});
 
-const heroReveal: Variants = {
-  hidden: { opacity: 0, y: 18, filter: 'blur(10px)' },
-  visible: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { type: 'spring', duration: 0.65, bounce: 0 } },
-};
+const heroReveal = (isMobile: boolean): Variants => ({
+  hidden: { opacity: 0, y: isMobile ? 10 : 18, filter: `blur(${isMobile ? 4 : 10}px)` },
+  visible: {
+    opacity: 1,
+    y: 0,
+    filter: 'blur(0px)',
+    transition: { type: 'spring', duration: isMobile ? 0.42 : 0.65, bounce: 0 },
+  },
+});
 
 interface HeroProps {
   reducedMotion?: boolean;
+  isMobile?: boolean;
 }
 
-export const Hero: React.FC<HeroProps> = ({ reducedMotion = false }) => {
+export const Hero: React.FC<HeroProps> = ({ reducedMotion = false, isMobile = false }) => {
   const heroRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
   const frameWidth = useTransform(scrollYProgress, [0, 0.72], ['78vw', '100vw']);
@@ -27,7 +39,7 @@ export const Hero: React.FC<HeroProps> = ({ reducedMotion = false }) => {
   const handleScrollTo = (id: string) => {
     const element = document.getElementById(id);
     if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
+      element.scrollIntoView({ behavior: isMobile ? 'auto' : 'smooth' });
     }
   };
 
@@ -42,12 +54,12 @@ export const Hero: React.FC<HeroProps> = ({ reducedMotion = false }) => {
       </motion.div>
       <motion.div
         className="home-content"
-        variants={heroSequence}
+        variants={heroSequence(isMobile)}
         initial={reducedMotion ? 'visible' : 'hidden'}
         whileInView="visible"
         viewport={{ once: true, amount: 0.38 }}
       >
-        <motion.h1 variants={heroReveal} className="hero-title">
+        <motion.h1 variants={heroReveal(isMobile)} className="hero-title">
           <TechText
             text="ASLAM JAVEED M"
             fontWeight={800}
@@ -56,17 +68,17 @@ export const Hero: React.FC<HeroProps> = ({ reducedMotion = false }) => {
             align="left"
             reveal="letter"
             intro={reducedMotion ? 'none' : 'type'}
-            introDuration={1.8}
-            sweep={!reducedMotion}
+            introDuration={isMobile ? 0.95 : 1.8}
+            sweep={!reducedMotion && !isMobile}
             style={{ height: '1.1em' }}
           />
         </motion.h1>
 
-        <motion.p variants={heroReveal} className="hero-role">
+        <motion.p variants={heroReveal(isMobile)} className="hero-role">
           DFIR ENTHUSIAST
         </motion.p>
 
-        <motion.div variants={heroReveal}>
+        <motion.div variants={heroReveal(isMobile)}>
           <p className="hero-handle">
             @Erebus.D.Akuma
           </p>
@@ -75,7 +87,7 @@ export const Hero: React.FC<HeroProps> = ({ reducedMotion = false }) => {
           </p>
         </motion.div>
 
-        <motion.div variants={heroReveal} className="hero-actions">
+        <motion.div variants={heroReveal(isMobile)} className="hero-actions">
           <button
             id="btn-hero-explore"
             onClick={() => handleScrollTo('contact')}
@@ -107,7 +119,7 @@ export const Hero: React.FC<HeroProps> = ({ reducedMotion = false }) => {
           </a>
         </motion.div>
 
-        <motion.div variants={heroReveal} className="hero-socials flex flex-wrap items-center gap-2 sm:gap-3 mt-6 max-w-full">
+        <motion.div variants={heroReveal(isMobile)} className="hero-socials flex flex-wrap items-center gap-2 sm:gap-3 mt-6 max-w-full">
           <a
             href={profileData.github}
             target="_blank"
@@ -163,7 +175,7 @@ export const Hero: React.FC<HeroProps> = ({ reducedMotion = false }) => {
         </motion.div>
 
         <motion.button
-          variants={heroReveal}
+          variants={heroReveal(isMobile)}
           onClick={() => handleScrollTo('about')}
           className="hero-scroll-hint"
         >
